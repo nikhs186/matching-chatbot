@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealerHub - Find Your Car</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 90vh;
+            max-height: 800px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .bot .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .user .message-avatar {
+            background: #e5e7eb;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background: #f3f4f6;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-btn.preselected {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            border-color: #f59e0b;
+            color: white;
+            position: relative;
+        }
+
+        .option-btn.preselected::after {
+            content: '✓ Current';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #10b981;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .option-btn.preselected:hover {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+        }
+
+        .edit-mode-banner {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Profile Management Styles */
+        .profile-mode-container {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-mode-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .profile-mode-subtitle {
+            font-size: 15px;
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .profile-action-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 16px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .profile-action-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-action-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .profile-action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Section Cards */
+        .section-cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .section-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-card:hover {
+            border-color: #667eea;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .section-card-content {
+            flex: 1;
+        }
+
+        .section-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-card-value {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .section-card-arrow {
+            color: #9ca3af;
+            font-size: 20px;
+        }
+
+        .section-edit-container {
+            margin-top: 16px;
+        }
+
+        .section-edit-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-current-value {
+            background: #f3f4f6;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .section-current-value strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .save-profile-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 16px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .save-profile-btn:active {
+            transform: translateY(0);
+        }
+
+        .success-checkmark {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            margin: 0 auto 16px;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        /* Back Button Styles */
+        .back-button {
+            background: white;
+            border: 2px solid #e5e7eb;
+            color: #6b7280;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .back-button:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateX(-3px);
+        }
+
+        .back-button:active {
+            transform: translateX(0);
+        }
+
+        /* Priority Selection Styles */
+        .results-container {
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            overflow: hidden;
+            padding: 20px 0;
+        }
+
+        .slider-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 0 16px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .slider-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .car-card {
+            min-width: 280px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .car-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+        }
+
+        .car-details {
+            padding: 16px;
+        }
+
+        .car-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .car-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .car-info-item {
+            font-size: 14px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .car-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 8px;
+        }
+
+        .slider-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d1d5db;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .slider-dot.active {
+            width: 24px;
+            border-radius: 4px;
+            background: #667eea;
+        }
+
+        .loading {
+            display: flex;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .summary-box {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .summary-value {
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        /* Priority Selection Styles */
+        .priority-container {
+            margin-top: 12px;
+        }
+
+        .priority-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            color: #374151;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .priority-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .priority-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .priority-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+        }
+
+        .priority-btn.selected .priority-badge {
+            opacity: 1;
+        }
+
+        .priority-info {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .priority-btn.selected .priority-info {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .priority-btn.preselected {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            border-color: #f59e0b;
+            color: white;
+        }
+
+        .priority-btn.preselected .priority-badge {
+            background: white;
+            color: #f59e0b;
+            opacity: 1;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 12px;
+            transition: all 0.2s;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .confirm-btn:active {
+            transform: translateY(0);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Enhanced Summary Box */
+        .summary-box-large {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .summary-section {
+            margin-bottom: 16px;
+        }
+
+        .summary-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-section-title {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-card-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .summary-card-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .priority-list {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .priority-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .priority-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+            }
+
+            .chat-container {
+                max-width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+
+            .chat-header h1 {
+                font-size: 20px;
+            }
+
+            .chat-messages {
+                padding: 16px;
+            }
+
+            .message-content {
+                max-width: 80%;
+            }
+
+            .car-card {
+                min-width: 260px;
+            }
+
+            .option-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .priority-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🚗 DealerHub</h1>
+            <p>Let's find your perfect car deal</p>
+        </div>
+
+        <div class="edit-mode-banner" id="editModeBanner" style="display: none;">
+            <span>✏️</span>
+            <span>Edit Mode: Modify your existing preferences</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+
+    </div>
+
+    <script>
+        // Chat State Management
+        const chatState = {
+            step: 0,
+            editMode: false,
+            profileMode: 'select', // 'select', 'create', 'edit', 'section-edit'
+            editingSection: null,
+            data: {
+                monthlyBudget: null,
+                deposit: null,
+                bodyType: null,
+                color: null,
+                fuelType: null,
+                priorities: []
+            },
+            history: [] // Store message history for back functionality
+        };
+
+        // Edit Mode: Initialize with pre-filled data
+        // Example usage: Pass profile data via URL params or directly set here
+        function initializeEditMode(profileData) {
+            if (profileData && Object.keys(profileData).length > 0) {
+                chatState.editMode = true;
+                chatState.data = { ...chatState.data, ...profileData };
+                console.log('Edit mode enabled with profile:', profileData);
+            }
+        }
+
+        // Example: Check URL parameters for edit mode
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('edit')) {
+                const profileData = {
+                    monthlyBudget: urlParams.get('monthlyBudget'),
+                    deposit: urlParams.get('deposit'),
+                    bodyType: urlParams.get('bodyType'),
+                    color: urlParams.get('color'),
+                    fuelType: urlParams.get('fuelType'),
+                    priorities: urlParams.get('priorities')?.split(',').filter(Boolean) || []
+                };
+                initializeEditMode(profileData);
+            }
+        }
+
+        // Or set profile data directly (for testing or direct integration)
+        // Uncomment and modify this to test edit mode:
+        /*
+        initializeEditMode({
+            monthlyBudget: '£300-£500',
+            deposit: '£1,000-£2,000',
+            bodyType: 'SUV',
+            color: 'Black',
+            fuelType: 'Hybrid',
+            priorities: ['price', 'mileage']
+        });
+        */
+
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Chat Flow Configuration
+        const chatFlow = [
+            {
+                message: "Hello! Welcome to DealerHub 👋\n\nI'll help you find the perfect car deal. Let's start with your monthly budget. What's your preferred monthly payment?",
+                options: ['£200-£300', '£300-£500', '£500-£800', '£800+'],
+                field: 'monthlyBudget',
+                type: 'options'
+            },
+            {
+                message: "Great choice! Now, how much deposit can you put down?",
+                options: ['£0-£500', '£500-£1,000', '£1,000-£2,000', '£2,000+'],
+                field: 'deposit',
+                type: 'options'
+            },
+            {
+                message: "Perfect! What type of car body are you looking for?",
+                options: ['Sedan', 'SUV', 'Hatchback', 'Coupe', 'Truck', 'Convertible'],
+                field: 'bodyType',
+                type: 'options'
+            },
+            {
+                message: "Nice! What's your preferred color?",
+                options: ['Black', 'White', 'Silver', 'Blue', 'Red', 'Gray', 'Any Color'],
+                field: 'color',
+                type: 'options'
+            },
+            {
+                message: "Almost done! What fuel type do you prefer?",
+                options: ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'Any'],
+                field: 'fuelType',
+                type: 'options'
+            }
+        ];
+
+        // Initialize chat
+        function init() {
+            // Check for URL parameters for edit mode
+            checkUrlParams();
+            
+            // If not in edit mode from URL, show profile selection
+            if (!chatState.editMode) {
+                showProfileSelection();
+            } else {
+                // Show edit mode banner if in edit mode
+                document.getElementById('editModeBanner').style.display = 'flex';
+                addBotMessage("Welcome back! Let's update your car preferences. I've highlighted your current selections. 🔄");
+                addBotMessage(chatFlow[0].message);
+                addOptions(chatFlow[0].options, chatFlow[0].field);
+            }
+        }
+
+        // Show profile selection screen
+        function showProfileSelection() {
+            const selectionHTML = `
+                <div class="profile-mode-container">
+                    <div class="profile-mode-title">🚗 Welcome to DealerHub</div>
+                    <div class="profile-mode-subtitle">Find your perfect car deal</div>
+                    <div class="profile-action-buttons">
+                        <button class="profile-action-btn primary" onclick="startNewProfile()">
+                            <span>✨</span>
+                            <span>Create New Profile</span>
+                        </button>
+                        <button class="profile-action-btn" onclick="editExistingProfile()">
+                            <span>✏️</span>
+                            <span>Edit Existing Profile</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            chatMessages.innerHTML = selectionHTML;
+        }
+
+        // Start new profile creation
+        function startNewProfile() {
+            chatState.profileMode = 'create';
+            chatMessages.innerHTML = '';
+            addBotMessage(chatFlow[0].message);
+            addOptions(chatFlow[0].options, chatFlow[0].field);
+        }
+
+        // Edit existing profile - show all sections
+        function editExistingProfile() {
+            // For demo, use mock data. In production, load from your database
+            const existingProfile = {
+                monthlyBudget: '£300-£500',
+                deposit: '£1,000-£2,000',
+                bodyType: 'SUV',
+                color: 'Black',
+                fuelType: 'Hybrid',
+                priorities: ['price', 'mileage', 'year']
+            };
+
+            chatState.data = { ...existingProfile };
+            chatState.profileMode = 'edit';
+            chatState.editMode = true;
+
+            showEditProfileSections();
+        }
+
+        // Show all profile sections for editing
+        function showEditProfileSections() {
+            const sections = [
+                { id: 'budget', title: '💰 Budget & Deposit', fields: ['monthlyBudget', 'deposit'] },
+                { id: 'vehicle', title: '🚙 Vehicle Preferences', fields: ['bodyType', 'color', 'fuelType'] },
+                { id: 'priorities', title: '⭐ Your Priorities', fields: ['priorities'] }
+            ];
+
+            const priorityMap = {
+                'monthlyBudget': `${chatState.data.monthlyBudget} Monthly Payment`,
+                'deposit': `${chatState.data.deposit} Deposit`,
+                'bodyType': `${chatState.data.bodyType} Body Type`,
+                'color': `${chatState.data.color} Color`,
+                'fuelType': `${chatState.data.fuelType} Fuel`
+            };
+
+            const getSectionValue = (fields) => {
+                if (fields[0] === 'priorities') {
+                    return chatState.data.priorities.map(p => priorityMap[p]).join(', ');
+                }
+                return fields.map(f => chatState.data[f]).filter(Boolean).join(' • ');
+            };
+
+            const sectionsHTML = sections.map(section => `
+                <div class="section-card" onclick="editSection('${section.id}')">
+                    <div class="section-card-content">
+                        <div class="section-card-title">${section.title}</div>
+                        <div class="section-card-value">${getSectionValue(section.fields)}</div>
+                    </div>
+                    <div class="section-card-arrow">›</div>
+                </div>
+            `).join('');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <button class="back-button" onclick="backToProfileSelection()">← Back</button>
+                    Here's your current profile. Click any section to edit:
+                    <div class="section-cards-container">
+                        ${sectionsHTML}
+                    </div>
+                    <button class="save-profile-btn" onclick="saveProfile()">
+                        <span>💾</span>
+                        <span>Save Profile</span>
+                    </button>
+                </div>
+            `;
+
+            chatMessages.innerHTML = '';
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Back to profile selection
+        function backToProfileSelection() {
+            chatState.profileMode = 'select';
+            chatState.editMode = false;
+            chatState.step = 0;
+            chatState.data = {
+                monthlyBudget: null,
+                deposit: null,
+                bodyType: null,
+                color: null,
+                fuelType: null,
+                priorities: []
+            };
+            showProfileSelection();
+        }
+
+        // Add bot message
+        function addBotMessage(text, showLoading = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    ${showLoading ? '<div class="loading"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>' : text.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+            
+            return messageDiv;
+        }
+
+        // Add user message
+        function addUserMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">👤</div>
+                <div class="message-content">${text}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Add options
+        function addOptions(options, field) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            const backButton = chatState.step > 0 ? 
+                `<button class="back-button" onclick="goBack()">← Back</button>` : '';
+            
+            const currentValue = chatState.data[field];
+            
+            const optionsHTML = options.map(opt => {
+                const isPreselected = chatState.editMode && currentValue === opt;
+                const preselectedClass = isPreselected ? 'preselected' : '';
+                return `<button class="option-btn ${preselectedClass}" onclick="selectOption('${opt}', '${field}')">${opt}</button>`;
+            }).join('');
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    ${backButton}
+                    <div class="options-container">${optionsHTML}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Edit specific section
+        function editSection(sectionId) {
+            chatState.editingSection = sectionId;
+            chatMessages.innerHTML = '';
+
+            if (sectionId === 'budget') {
+                editBudgetSection();
+            } else if (sectionId === 'vehicle') {
+                editVehicleSection();
+            } else if (sectionId === 'priorities') {
+                editPrioritiesSection();
+            }
+        }
+
+        // Edit Budget & Deposit section
+        function editBudgetSection() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <button class="back-button" onclick="showEditProfileSections()">← Back to Profile</button>
+                    <div class="section-edit-title">💰 Budget & Deposit</div>
+                    <div class="section-current-value">
+                        Current Monthly Budget: <strong>${chatState.data.monthlyBudget}</strong><br>
+                        Current Deposit: <strong>${chatState.data.deposit}</strong>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+
+            // Show monthly budget options
+            addBotMessage("Let's update your monthly budget:");
+            addOptions(chatFlow[0].options, 'monthlyBudget');
+        }
+
+        // Edit Vehicle Preferences section
+        function editVehicleSection() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <button class="back-button" onclick="showEditProfileSections()">← Back to Profile</button>
+                    <div class="section-edit-title">🚙 Vehicle Preferences</div>
+                    <div class="section-current-value">
+                        Current Body Type: <strong>${chatState.data.bodyType}</strong><br>
+                        Current Color: <strong>${chatState.data.color}</strong><br>
+                        Current Fuel Type: <strong>${chatState.data.fuelType}</strong>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+
+            // Show body type options
+            addBotMessage("Let's update your vehicle body type:");
+            addOptions(chatFlow[2].options, 'bodyType');
+        }
+
+        // Edit Priorities section
+        function editPrioritiesSection() {
+            const priorityMap = {
+                'monthlyBudget': `${chatState.data.monthlyBudget} Monthly Payment`,
+                'deposit': `${chatState.data.deposit} Deposit`,
+                'bodyType': `${chatState.data.bodyType} Body Type`,
+                'color': `${chatState.data.color} Color`,
+                'fuelType': `${chatState.data.fuelType} Fuel`
+            };
+
+            const currentPriorities = chatState.data.priorities.map(p => priorityMap[p]).join(', ');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <button class="back-button" onclick="showEditProfileSections()">← Back to Profile</button>
+                    <div class="section-edit-title">⭐ Your Profile Summary</div>
+                    <div class="section-current-value">
+                        <strong>Your Preferences:</strong><br>
+                        Monthly Budget: <strong>${chatState.data.monthlyBudget}</strong><br>
+                        Deposit: <strong>${chatState.data.deposit}</strong><br>
+                        Body Type: <strong>${chatState.data.bodyType}</strong><br>
+                        Color: <strong>${chatState.data.color}</strong><br>
+                        Fuel Type: <strong>${chatState.data.fuelType}</strong>
+                    </div>
+                    <div class="section-current-value" style="margin-top: 12px;">
+                        <strong>Current Priorities:</strong><br>
+                        ${currentPriorities}
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+
+            // Show priority selection
+            setTimeout(() => {
+                showPrioritySelectionForEdit();
+            }, 300);
+        }
+
+        // Show priority selection for section edit
+        function showPrioritySelectionForEdit() {
+            // Dynamic priority options based on selected filters
+            const priorityOptions = [
+                { id: 'monthlyBudget', label: `${chatState.data.monthlyBudget} Monthly Payment`, icon: '💰', field: 'monthlyBudget' },
+                { id: 'deposit', label: `${chatState.data.deposit} Deposit`, icon: '💵', field: 'deposit' },
+                { id: 'bodyType', label: `${chatState.data.bodyType} Body Type`, icon: '🚙', field: 'bodyType' },
+                { id: 'color', label: `${chatState.data.color} Color`, icon: '🎨', field: 'color' },
+                { id: 'fuelType', label: `${chatState.data.fuelType} Fuel`, icon: '⛽', field: 'fuelType' }
+            ];
+
+            const priorityHTML = `
+                <div class="priority-container">
+                    <div class="priority-info">Select your top 3 priorities</div>
+                    ${priorityOptions.map(opt => {
+                        const isPreselected = chatState.data.priorities.includes(opt.id);
+                        const preselectedClass = isPreselected ? 'preselected selected' : '';
+                        return `
+                            <button class="priority-btn ${preselectedClass}" data-priority="${opt.id}" onclick="togglePriority('${opt.id}', this)">
+                                <span>${opt.icon}</span>
+                                <span>${opt.label}</span>
+                                <span class="priority-badge"></span>
+                            </button>
+                        `;
+                    }).join('')}
+                    <button class="save-profile-btn" onclick="saveSectionEdit()">
+                        <span>✓</span>
+                        <span>Update & Return to Profile</span>
+                    </button>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    Update your top priorities:
+                    ${priorityHTML}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Update priority badges
+            setTimeout(() => updatePriorityBadges(), 100);
+            scrollToBottom();
+        }
+        
+        // Handle option selection
+        function selectOption(value, field) {
+            // Disable all option buttons
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Disable back button if present
+            document.querySelectorAll('.back-button').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Save selection
+            chatState.data[field] = value;
+            
+            // Add user message
+            addUserMessage(value);
+
+            // If in section edit mode, continue within section
+            if (chatState.editingSection) {
+                setTimeout(() => {
+                    handleSectionEdit(field);
+                }, 500);
+                return;
+            }
+
+            // Normal flow for new profile
+            setTimeout(() => {
+                chatState.step++;
+                
+                if (chatState.step < chatFlow.length) {
+                    addBotMessage(chatFlow[chatState.step].message);
+                    addOptions(chatFlow[chatState.step].options, chatFlow[chatState.step].field);
+                } else {
+                    // Show summary and priority selection
+                    showSummaryAndPriorities();
+                }
+            }, 500);
+        }
+
+        // Handle section-specific edit flow
+        function handleSectionEdit(lastField) {
+            if (chatState.editingSection === 'budget') {
+                if (lastField === 'monthlyBudget') {
+                    addBotMessage("Now, let's update your deposit:");
+                    addOptions(chatFlow[1].options, 'deposit');
+                } else if (lastField === 'deposit') {
+                    setTimeout(() => saveSectionEdit(), 500);
+                }
+            } else if (chatState.editingSection === 'vehicle') {
+                if (lastField === 'bodyType') {
+                    addBotMessage("Now, let's update your preferred color:");
+                    addOptions(chatFlow[3].options, 'color');
+                } else if (lastField === 'color') {
+                    addBotMessage("Finally, let's update your fuel type:");
+                    addOptions(chatFlow[4].options, 'fuelType');
+                } else if (lastField === 'fuelType') {
+                    setTimeout(() => saveSectionEdit(), 500);
+                }
+            }
+        }
+
+        // Save section edit and return to profile view
+        function saveSectionEdit() {
+            addBotMessage("✓ Section updated successfully!");
+            
+            setTimeout(() => {
+                chatState.editingSection = null;
+                showEditProfileSections();
+            }, 800);
+        }
+
+        // Go back to previous step
+        function goBack() {
+            if (chatState.step <= 0) return;
+
+            // Disable current buttons
+            document.querySelectorAll('.option-btn, .back-button').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Clear previous selection
+            const currentField = chatFlow[chatState.step].field;
+            chatState.data[currentField] = null;
+
+            // Go back one step
+            chatState.step--;
+
+            // Add system message
+            addBotMessage(`Let's go back and change your ${chatFlow[chatState.step].field}.`);
+
+            // Show previous options
+            setTimeout(() => {
+                addBotMessage(chatFlow[chatState.step].message);
+                addOptions(chatFlow[chatState.step].options, chatFlow[chatState.step].field);
+            }, 300);
+        }
+
+        // Show summary and priority selection
+        function showSummaryAndPriorities() {
+            const summaryHTML = `
+                <div class="summary-box-large">
+                    <div class="summary-section">
+                        <div class="summary-section-title">📋 Your Selected Preferences</div>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-card-label">Monthly Budget</div>
+                                <div class="summary-card-value">${chatState.data.monthlyBudget}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Deposit</div>
+                                <div class="summary-card-value">${chatState.data.deposit}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Body Type</div>
+                                <div class="summary-card-value">${chatState.data.bodyType}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Color</div>
+                                <div class="summary-card-value">${chatState.data.color}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Fuel Type</div>
+                                <div class="summary-card-value">${chatState.data.fuelType}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <button class="back-button" onclick="goBackFromSummary()">← Back</button>
+                    Perfect! Here's what you've selected:
+                    ${summaryHTML}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Ask for priorities after a short delay
+            setTimeout(() => {
+                showPrioritySelection();
+            }, 1000);
+        }
+
+        // Go back from summary to last question
+        function goBackFromSummary() {
+            // Disable back button
+            document.querySelectorAll('.back-button').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Go back to last step
+            chatState.step = chatFlow.length - 1;
+
+            // Clear last selection
+            const lastField = chatFlow[chatState.step].field;
+            chatState.data[lastField] = null;
+
+            // Show message and options
+            addBotMessage(`Let's go back and change your ${lastField}.`);
+            
+            setTimeout(() => {
+                addBotMessage(chatFlow[chatState.step].message);
+                addOptions(chatFlow[chatState.step].options, chatFlow[chatState.step].field);
+            }, 300);
+        }
+
+        // Show priority selection
+        function showPrioritySelection() {
+            // Dynamic priority options based on selected filters
+            const priorityOptions = [
+                { id: 'monthlyBudget', label: `${chatState.data.monthlyBudget} Monthly Payment`, icon: '💰', field: 'monthlyBudget' },
+                { id: 'deposit', label: `${chatState.data.deposit} Deposit`, icon: '💵', field: 'deposit' },
+                { id: 'bodyType', label: `${chatState.data.bodyType} Body Type`, icon: '🚙', field: 'bodyType' },
+                { id: 'color', label: `${chatState.data.color} Color`, icon: '🎨', field: 'color' },
+                { id: 'fuelType', label: `${chatState.data.fuelType} Fuel`, icon: '⛽', field: 'fuelType' }
+            ];
+
+            // Create summary of selected filters
+            const filterSummaryHTML = `
+                <div class="summary-box" style="margin-bottom: 16px;">
+                    <div class="summary-title">📋 Your Selected Preferences</div>
+                    <div class="summary-item">
+                        <span>Monthly Budget:</span>
+                        <span class="summary-value">${chatState.data.monthlyBudget}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Deposit:</span>
+                        <span class="summary-value">${chatState.data.deposit}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Body Type:</span>
+                        <span class="summary-value">${chatState.data.bodyType}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Color:</span>
+                        <span class="summary-value">${chatState.data.color}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Fuel Type:</span>
+                        <span class="summary-value">${chatState.data.fuelType}</span>
+                    </div>
+                </div>
+            `;
+
+            const priorityHTML = `
+                <div class="priority-container">
+                    <button class="back-button" onclick="goBackFromPriorities()">← Back</button>
+                    <div class="priority-info">Select your top 3 priorities (click to select/deselect)</div>
+                    ${priorityOptions.map(opt => {
+                        const isPreselected = chatState.editMode && chatState.data.priorities.includes(opt.id);
+                        const preselectedClass = isPreselected ? 'preselected selected' : '';
+                        return `
+                            <button class="priority-btn ${preselectedClass}" data-priority="${opt.id}" onclick="togglePriority('${opt.id}', this)">
+                                <span>${opt.icon}</span>
+                                <span>${opt.label}</span>
+                                <span class="priority-badge"></span>
+                            </button>
+                        `;
+                    }).join('')}
+                    <button class="confirm-btn" id="confirmPriorities" onclick="confirmPriorities()" ${chatState.data.priorities.length > 0 ? '' : 'disabled'}>
+                        Find My Perfect Cars 🚀
+                    </button>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    One last thing! What matters most to you? Select your top 3 priorities:
+                    ${filterSummaryHTML}
+                    ${priorityHTML}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Update priority badges if there are preselected priorities
+            if (chatState.editMode && chatState.data.priorities.length > 0) {
+                setTimeout(() => updatePriorityBadges(), 100);
+            }
+            
+            scrollToBottom();
+        }
+
+        // Go back from priorities selection
+        function goBackFromPriorities() {
+            // Disable all buttons
+            document.querySelectorAll('.back-button, .priority-btn, .confirm-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Clear priorities
+            chatState.data.priorities = [];
+
+            // Go back to last question
+            chatState.step = chatFlow.length - 1;
+            const lastField = chatFlow[chatState.step].field;
+            chatState.data[lastField] = null;
+
+            addBotMessage(`Let's go back and change your ${lastField}.`);
+            
+            setTimeout(() => {
+                addBotMessage(chatFlow[chatState.step].message);
+                addOptions(chatFlow[chatState.step].options, chatFlow[chatState.step].field);
+            }, 300);
+        }
+
+        // Toggle priority selection
+        function togglePriority(priorityId, button) {
+            const index = chatState.data.priorities.indexOf(priorityId);
+            
+            if (index > -1) {
+                // Remove priority
+                chatState.data.priorities.splice(index, 1);
+                button.classList.remove('selected');
+                button.classList.remove('preselected'); // Also remove preselected class
+            } else {
+                // Add priority if less than 3
+                if (chatState.data.priorities.length < 3) {
+                    chatState.data.priorities.push(priorityId);
+                    button.classList.add('selected');
+                } else {
+                    // Show message that only 3 can be selected
+                    return;
+                }
+            }
+
+            // Update priority badges
+            updatePriorityBadges();
+
+            // Enable/disable confirm button (only if it exists - not in section edit mode)
+            const confirmBtn = document.getElementById('confirmPriorities');
+            if (confirmBtn) {
+                confirmBtn.disabled = chatState.data.priorities.length === 0;
+            }
+        }
+
+        // Update priority badges with numbers
+        function updatePriorityBadges() {
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                const priorityId = btn.getAttribute('data-priority');
+                const index = chatState.data.priorities.indexOf(priorityId);
+                const badge = btn.querySelector('.priority-badge');
+                
+                if (index > -1) {
+                    badge.textContent = index + 1;
+                }
+            });
+        }
+
+        // Confirm priorities and proceed to fetch deals
+        function confirmPriorities() {
+            // Disable all priority buttons and confirm button
+            document.querySelectorAll('.priority-btn, .confirm-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Get priority labels based on actual values
+            const priorityMap = {
+                'monthlyBudget': `${chatState.data.monthlyBudget} Monthly Payment`,
+                'deposit': `${chatState.data.deposit} Deposit`,
+                'bodyType': `${chatState.data.bodyType} Body Type`,
+                'color': `${chatState.data.color} Color`,
+                'fuelType': `${chatState.data.fuelType} Fuel`
+            };
+
+            const selectedPriorities = chatState.data.priorities.map(p => priorityMap[p]);
+            
+            // Show user's priority selection
+            addUserMessage(`My priorities: ${selectedPriorities.join(', ')}`);
+
+            // Show final summary and fetch
+            setTimeout(() => {
+                showFinalSummaryAndFetch();
+            }, 500);
+        }
+
+        // Show final summary and fetch results
+        function showFinalSummaryAndFetch() {
+            // Get priority labels based on actual values
+            const priorityMap = {
+                'monthlyBudget': `${chatState.data.monthlyBudget} Monthly Payment 💰`,
+                'deposit': `${chatState.data.deposit} Deposit 💵`,
+                'bodyType': `${chatState.data.bodyType} Body Type 🚙`,
+                'color': `${chatState.data.color} Color 🎨`,
+                'fuelType': `${chatState.data.fuelType} Fuel ⛽`
+            };
+
+            const priorityListHTML = chatState.data.priorities
+                .map((p, i) => `
+                    <div class="priority-item">
+                        <div class="priority-number">${i + 1}</div>
+                        <span>${priorityMap[p]}</span>
+                    </div>
+                `).join('');
+
+            const summaryHTML = `
+                <div class="summary-box-large">
+                    <div class="summary-section">
+                        <div class="summary-section-title">🎯 Your Complete Profile</div>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-card-label">Monthly Budget</div>
+                                <div class="summary-card-value">${chatState.data.monthlyBudget}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Deposit</div>
+                                <div class="summary-card-value">${chatState.data.deposit}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Body Type</div>
+                                <div class="summary-card-value">${chatState.data.bodyType}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Color</div>
+                                <div class="summary-card-value">${chatState.data.color}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-label">Fuel Type</div>
+                                <div class="summary-card-value">${chatState.data.fuelType}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="summary-section">
+                        <div class="summary-section-title">⭐ Your Top Priorities</div>
+                        <div class="priority-list">
+                            ${priorityListHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    Excellent! Let me find the best deals based on your preferences:
+                    ${summaryHTML}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Show loading and fetch results
+            setTimeout(() => {
+                const loadingMsg = addBotMessage('', true);
+                
+                setTimeout(() => {
+                    loadingMsg.remove();
+                    fetchCarDeals();
+                }, 2000);
+            }, 1000);
+        }
+
+        // Fetch car deals from API
+        async function fetchCarDeals() {
+            try {
+                // Prepare API parameters with all collected data
+                const apiParams = {
+                    monthlyBudget: chatState.data.monthlyBudget,
+                    deposit: chatState.data.deposit,
+                    bodyType: chatState.data.bodyType,
+                    color: chatState.data.color,
+                    fuelType: chatState.data.fuelType,
+                    priorities: chatState.data.priorities // Array of priority IDs
+                };
+
+                console.log('API Parameters:', apiParams);
+
+                // Replace with your actual API endpoint
+                // const response = await fetch('YOUR_API_ENDPOINT', {
+                //     method: 'POST',
+                //     headers: {
+                //         'Content-Type': 'application/json',
+                //     },
+                //     body: JSON.stringify(apiParams)
+                // });
+                // const deals = await response.json();
+
+                // Mock data for demonstration
+                const deals = generateMockDeals();
+
+                addBotMessage(`Great news! I found ${deals.length} deals matching your criteria and priorities:`);
+                displayCarDeals(deals);
+
+            } catch (error) {
+                console.error('Error fetching deals:', error);
+                addBotMessage('Sorry, there was an error fetching the deals. Please try again.');
+            }
+        }
+
+        // Generate mock deals (replace with actual API data)
+        function generateMockDeals() {
+            const makes = ['BMW', 'Mercedes', 'Audi', 'Tesla', 'Toyota', 'Honda'];
+            const models = ['3 Series', 'C-Class', 'A4', 'Model 3', 'Camry', 'Accord'];
+            
+            return Array.from({ length: 8 }, (_, i) => ({
+                id: i + 1,
+                make: makes[Math.floor(Math.random() * makes.length)],
+                model: models[Math.floor(Math.random() * models.length)],
+                year: 2022 + Math.floor(Math.random() * 3),
+                color: chatState.data.color === 'Any Color' ? ['Black', 'White', 'Silver'][Math.floor(Math.random() * 3)] : chatState.data.color,
+                bodyType: chatState.data.bodyType,
+                fuelType: chatState.data.fuelType === 'Any' ? ['Petrol', 'Diesel'][Math.floor(Math.random() * 2)] : chatState.data.fuelType,
+                monthlyPayment: 250 + Math.floor(Math.random() * 300),
+                deposit: 500 + Math.floor(Math.random() * 1500),
+                mileage: Math.floor(Math.random() * 50000),
+                image: `🚗`
+            }));
+        }
+
+        // Display car deals in slider
+        function displayCarDeals(deals) {
+            const resultsHTML = `
+                <div class="results-container">
+                    <div class="slider-wrapper">
+                        <div class="slider-track" id="sliderTrack">
+                            ${deals.map(deal => `
+                                <div class="car-card" onclick="selectCar(${deal.id})">
+                                    <div class="car-image">${deal.image}</div>
+                                    <div class="car-details">
+                                        <div class="car-title">${deal.make} ${deal.model}</div>
+                                        <div class="car-info">
+                                            <div class="car-info-item">📅 ${deal.year}</div>
+                                            <div class="car-info-item">🎨 ${deal.color}</div>
+                                            <div class="car-info-item">⛽ ${deal.fuelType}</div>
+                                            <div class="car-info-item">📏 ${deal.mileage.toLocaleString()} miles</div>
+                                            <div class="car-info-item">💰 £${deal.deposit} deposit</div>
+                                        </div>
+                                        <div class="car-price">£${deal.monthlyPayment}/mo</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="slider-nav">
+                        ${deals.map((_, i) => `<div class="slider-dot ${i === 0 ? 'active' : ''}" onclick="scrollToCard(${i})"></div>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content" style="max-width: 90%;">
+                    ${resultsHTML}
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Setup slider scroll tracking
+            setupSliderTracking();
+        }
+
+        // Setup slider tracking for dots
+        function setupSliderTracking() {
+            const track = document.getElementById('sliderTrack');
+            if (!track) return;
+
+            track.addEventListener('scroll', () => {
+                const cards = track.querySelectorAll('.car-card');
+                const dots = document.querySelectorAll('.slider-dot');
+                
+                let activeIndex = 0;
+                const scrollLeft = track.scrollLeft;
+                const cardWidth = cards[0]?.offsetWidth || 0;
+                
+                activeIndex = Math.round(scrollLeft / (cardWidth + 16)); // 16 is gap
+                
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === activeIndex);
+                });
+            });
+        }
+
+        // Scroll to specific card
+        function scrollToCard(index) {
+            const track = document.getElementById('sliderTrack');
+            const cards = track.querySelectorAll('.car-card');
+            const card = cards[index];
+            
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+            }
+        }
+
+        // Handle car selection
+        function selectCar(carId) {
+            addUserMessage(`I'm interested in this car!`);
+            addBotMessage(`Great choice! I'll connect you with a dealer for this vehicle. Would you like to see more options or get financing details?`);
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+
+        // Save the complete profile
+        function saveProfile() {
+            // Disable save button
+            document.querySelectorAll('.save-profile-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Show success message
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="success-checkmark">✓</div>
+                    <div style="text-align: center; font-size: 18px; font-weight: 600; color: #10b981; margin-bottom: 8px;">
+                        Profile Saved Successfully!
+                    </div>
+                    <div style="text-align: center; font-size: 14px; color: #6b7280; margin-bottom: 16px;">
+                        Your preferences have been updated.
+                    </div>
+                    <button class="profile-action-btn primary" onclick="proceedToFindDeals()" style="width: 100%;">
+                        <span>🔍</span>
+                        <span>Find My Perfect Cars</span>
+                    </button>
+                    <button class="profile-action-btn" onclick="backToProfileSelection()" style="width: 100%; margin-top: 12px;">
+                        <span>🏠</span>
+                        <span>Back to Home</span>
+                    </button>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            // In production, save to your backend here
+            console.log('Profile saved:', chatState.data);
+            
+            // Example API call:
+            /*
+            fetch('/api/profiles/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(chatState.data)
+            })
+            .then(response => response.json())
+            .then(data => console.log('Profile saved:', data));
+            */
+        }
+
+        // Proceed to find deals from saved profile
+        function proceedToFindDeals() {
+            chatMessages.innerHTML = '';
+            showFinalSummaryAndFetch();
+        }
+
+        // Initialize the chat
+        init();
+
+        // PUBLIC API: Function to enable edit mode from external code
+        // Usage: window.enableEditMode(profileData)
+        window.enableEditMode = function(profileData) {
+            initializeEditMode(profileData);
+            
+            // Reset and reinitialize chat
+            chatMessages.innerHTML = '';
+            chatState.step = 0;
+            
+            // Show edit mode banner
+            document.getElementById('editModeBanner').style.display = 'flex';
+            
+            // Start chat
+            if (chatState.editMode) {
+                addBotMessage("Welcome back! Let's update your car preferences. I've highlighted your current selections. 🔄");
+            }
+            
+            addBotMessage(chatFlow[0].message);
+            addOptions(chatFlow[0].options, chatFlow[0].field);
+        };
+    </script>
+</body>
+</html>
